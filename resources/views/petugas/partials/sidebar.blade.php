@@ -1,31 +1,36 @@
-<div class="p-3 text-white fw-bold h4">
-    <i class="fas fa-tools me-2"></i> AlatTools
-    <div class="small fw-normal h6 mt-1">Sistem Peminjaman</div>
-</div>
+<div class="d-flex flex-column align-items-center w-100 py-4" style="min-height: 100vh;">
+    <div class="sidebar-brand d-flex flex-column align-items-center mb-4">
+        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm mb-2" style="width: 50px; height: 50px; transition: transform 0.3s;">
+            <i class="fas fa-tools text-white fs-4"></i>
+        </div>
+        <span class="fw-bold text-white fs-5" style="letter-spacing: 1px;">Peminjaman ALat</span>
+    </div>
+  
+    <hr class="w-75 border-secondary mb-4">
 
-<div class="list-group list-group-flush mx-3 mt-4">
-    <a href="{{ route('petugas.dashboard') }}" class="list-group-item list-group-item-action py-2 ripple {{ request()->is('petugas/dashboard') ? 'active' : '' }}">
-        <i class="fas fa-tachometer-alt fa-fw me-3"></i><span>Dashboard</span>
-    </a>
+    <div class="list-group list-group-flush w-100">
+        <a href="{{ route('petugas.dashboard') }}" 
+           class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4 d-flex align-items-center {{ request()->routeIs('petugas.dashboard') ? 'active-menu' : '' }}">
+            <i class="fas fa-tachometer-alt me-3 icon-sidebar"></i>
+            <span>Dashboard</span>
+        </a>
 
-    <a href="{{ route('petugas.peminjaman.index') }}" class="list-group-item list-group-item-action py-2 ripple {{ request()->is('petugas/peminjaman*') ? 'active' : '' }}">
-        <i class="fas fa-hand-holding-check fa-fw me-3"></i><span>Peminjaman</span>
-    </a>
+        <a href="{{ route('petugas.peminjaman.index') }}" 
+           class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4 d-flex align-items-center {{ request()->is('petugas/peminjaman*') ? 'active-menu' : '' }}">
+            <i class="fas fa-hand-holding me-3 icon-sidebar"></i>
+            <span>Peminjaman</span>
+        </a>
 
-    <a href="{{ route('petugas.pengembalian.monitor') }}" class="list-group-item list-group-item-action py-2 ripple {{ request()->is('petugas/pengembalian*') ? 'active' : '' }}">
-        <i class="fas fa-undo fa-fw me-3"></i><span>Pengembalian</span>
-    </a>
+        <a href="{{ route('petugas.pengembalian.index') }}" 
+           class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4 d-flex align-items-center {{ request()->is('petugas/pengembalian*') ? 'active-menu' : '' }}">
+            <i class="fas fa-undo me-3 icon-sidebar"></i>
+            <span>Pengembalian</span>
+        </a>
 
-    <a href="{{ route('petugas.laporan') }}" class="list-group-item list-group-item-action py-2 ripple {{ request()->is('petugas/laporan*') ? 'active' : '' }}">
-        <i class="fas fa-print fa-fw me-3"></i><span>Laporan</span>
-    </a>
-</div>
-
-<div class="mt-auto p-3">
-    <form action="{{ route('logout') }}" method="POST">
-        @csrf
-        <button type="submit" class="btn btn-outline-light w-100 border-0 text-start ps-3">
-            <i class="fas fa-sign-out-alt me-3"></i> Keluar
-        </button>
-    </form>
+        <a href="{{ route('petugas.laporan.index') }}" 
+           class="list-group-item list-group-item-action bg-transparent text-white border-0 py-3 px-4 d-flex align-items-center {{ request()->is('petugas/laporan*') ? 'active-menu' : '' }}">
+            <i class="fas fa-file-alt me-3 icon-sidebar"></i>
+            <span>Laporan</span>
+        </a>
+    </div>
 </div>

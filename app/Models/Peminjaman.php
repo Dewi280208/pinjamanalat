@@ -9,7 +9,7 @@ class Peminjaman extends Model
 {
     use HasFactory;
 
-    protected $table = 'peminjaman'; // Nama tabel harus pas 'peminjaman'
+    protected $table = 'peminjaman'; 
     protected $primaryKey = 'id_peminjaman';
 
     protected $fillable = [
@@ -20,4 +20,14 @@ class Peminjaman extends Model
         'tanggal_kembali',
         'status'
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
+    }
+
+    public function alat()
+    {
+        return $this->belongsTo(Alat::class, 'id_alat', 'id_alat');
+    }
 }

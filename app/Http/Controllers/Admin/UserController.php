@@ -26,26 +26,25 @@ class UserController extends Controller
         return view('admin.users.create');
     }
 
-    /**
-     * Menyimpan user baru ke database
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'username' => 'required|string|max:255|unique:users',
-            'password' => 'required|string|min:8',
-            'role'     => 'required|in:admin,petugas,peminjam', // Sesuai level di soal
-        ]);
+   public function store(Request $request)
+{
+    $request->validate([
+        'username' => 'required|string|max:255|unique:users',
+        'password' => 'required|string|min:8',
+        'role'     => 'required|in:admin,petugas,peminjam',
+    ]);
 
-        User::create([
-            'username' => $request->username,
-            'password' => Hash::make($request->password), // Password wajib di-hash!
-            'role'     => $request->role,
-        ]);
+    User::create([
+        'username' => $request->username,
+        // TAMBAHKAN BARIS INI: 
+        // Bikin email palsu pakai username biar database nggak marah
+        'email'    => $request->username . '@mail.com', 
+        'password' => Hash::make($request->password),
+        'role'     => $request->role,
+    ]);
 
-        return redirect()->route('admin.users.index')->with('success', 'User berhasil ditambahkan.');
-    }
-
+    return redirect()->route('admin.users.index')->with('success', 'User berhasil ditambahkan.');
+}
     /**
      * Menampilkan form edit user
      */

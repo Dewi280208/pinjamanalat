@@ -12,17 +12,13 @@ return new class extends Migration
     public function up(): void
 {
     Schema::create('users', function (Blueprint $table) {
-        // Ganti baris ini agar sinkron dengan tabel peminjaman
         $table->id('id_user'); 
-        
-        // Tambahkan kolom ini sesuai ERD kamu
         $table->string('username')->unique();
         $table->string('password');
-        $table->enum('role', ['admin', 'user'])->default('user');
+        $table->enum('role', ['admin', 'petugas', 'peminjam'])->default('peminjam');
         
-        // Kolom email (biasanya wajib untuk login Laravel)
-        $table->string('email')->unique(); 
-        
+
+        $table->string('email')->unique()->nullable();
         $table->timestamps();
     });
 }

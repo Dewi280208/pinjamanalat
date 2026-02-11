@@ -39,10 +39,9 @@
                     <thead class="bg-light">
                         <tr class="text-secondary">
                             <th class="border-0">No</th>
-                            <th class="border-0">Peminjam</th>
+                            <th class="border-0">Nama Peminjam</th>
                             <th class="border-0">Alat</th>
                             <th class="border-0 text-center">Tgl Pinjam</th>
-                            <th class="border-0 text-center">Tgl Kembali</th>
                             <th class="border-0 text-center">Status</th>
                             <th class="border-0 text-center">Aksi</th>
                         </tr>

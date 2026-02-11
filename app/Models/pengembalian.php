@@ -17,4 +17,14 @@ class Pengembalian extends Model
         'denda',
         'jumlah_kembali'
     ];
+
+    // Relasi ke Peminjaman
+    public function peminjaman() {
+        return $this->belongsTo(Peminjaman::class, 'id_peminjaman', 'id_peminjaman');
+    }
+
+    // Relasi ke Petugas yang memproses
+    public function petugas() {
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
+    }
 }

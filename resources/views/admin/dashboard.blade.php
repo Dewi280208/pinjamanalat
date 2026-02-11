@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard - Admin AlatTools')
+@section('title', 'Dashboard - Admin Sistem Peminjaman Alat')
 
 @section('content')
 <div class="header" style="margin-bottom: 30px;">
@@ -58,9 +58,5 @@
 <div class="welcome-banner" style="margin-top: 30px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); padding: 30px; border-radius: 15px; color: white; margin-bottom: 30px;">
     <h2 style="margin: 0;">Halo, Admin! 👋</h2>
     <p style="margin: 10px 0 0 0; opacity: 0.9;">Gunakan menu di samping untuk mengelola data alat, kategori, dan pengguna sistem peminjaman.</p>
-</div>
-            </table>
-        </div>
-    </div>
 </div>
 @endsection

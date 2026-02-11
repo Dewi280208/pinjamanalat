@@ -38,6 +38,7 @@
                             <th class="border-0">No</th>
                             <th class="border-0 text-start">Peminjam</th>
                             <th class="border-0 text-start">Alat</th>
+                            <th class="border-0">Tgl peminjaman</th>
                             <th class="border-0">Tgl Dikembalikan</th>
                             <th class="border-0">Terlambat</th>
                             <th class="border-0">Denda</th>
