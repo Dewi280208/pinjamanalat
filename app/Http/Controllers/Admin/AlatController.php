@@ -92,7 +92,7 @@ class AlatController extends Controller
 
         $alat->update($data);
 
-        return redirect()->route('admin.alat.index')->with('success', 'Data alat berhasil diperbarui!');
+        return redirect()->route('admin.alat.index')->with('success', 'Data buku berhasil diperbarui!');
     }
 
     public function destroy($id)

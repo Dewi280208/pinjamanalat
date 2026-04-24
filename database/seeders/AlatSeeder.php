@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Alat;
+use App\Models\Alat; 
 use App\Models\Kategori;
 use Illuminate\Database\Seeder;
 
@@ -15,94 +15,59 @@ class AlatSeeder extends Seeder
      */
     public function run()
     {
-        $equipment = [
+        $books = [
+            // BUKU KELAS 10
             [
-                'nama_alat' => 'Kamera Canon EOS 90D',
-                'kategori' => 'Kamera',
-                'stok' => 5,
+                'nama_alat' => 'Informatika Kelas X - Kurikulum Merdeka',
+                'kategori' => 'Kelas 10',
+                'stok' => 40,
                 'status' => 'Tersedia',
-                'deskripsi' => 'Kamera DSLR dengan sensor 32.5MP APS-C CMOS.',
+                'deskripsi' => 'Buku pegangan siswa untuk mata pelajaran Informatika kelas 10.',
             ],
             [
-                'nama_alat' => 'Kamera Sony A7 III',
-                'kategori' => 'Kamera',
-                'stok' => 3,
+                'nama_alat' => 'Dasar-Dasar PPLG Volume 1',
+                'kategori' => 'Kelas 10',
+                'stok' => 40,
                 'status' => 'Tersedia',
-                'deskripsi' => 'Kamera Mirrorless Full-frame dengan fitur video 4K.',
+                'deskripsi' => 'Materi dasar pemrograman dan pengembangan perangkat lunak.',
+            ],
+
+            // BUKU KELAS 11
+            [
+                'nama_alat' => 'Pemrograman Web dan Perangkat Bergerak XI',
+                'kategori' => 'Kelas 11',
+                'stok' => 40,
+                'status' => 'Tersedia',
+                'deskripsi' => 'Buku kompetensi keahlian untuk kelas 11 PPLG.',
             ],
             [
-                'nama_alat' => 'Lensa Sony FE 24-70mm f/2.8 GM',
-                'kategori' => 'Lensa',
-                'stok' => 2,
+                'nama_alat' => 'Basis Data Kelas XI',
+                'kategori' => 'Kelas 11',
+                'stok' => 40,
                 'status' => 'Tersedia',
-                'deskripsi' => 'Lensa zoom standar profesional untuk sistem mirrorless Sony.',
+                'deskripsi' => 'Mempelajari perancangan database dan SQL.',
+            ],
+
+            // BUKU KELAS 12
+            [
+                'nama_alat' => 'Produk Kreatif dan Kewirausahaan XII',
+                'kategori' => 'Kelas 12',
+                'stok' => 40,
+                'status' => 'Tersedia',
+                'deskripsi' => 'Materi pengembangan produk dan bisnis software.',
             ],
             [
-                'nama_alat' => 'Lensa Canon EF 50mm f/1.8 STM',
-                'kategori' => 'Lensa',
-                'stok' => 10,
+                'nama_alat' => 'Pemrograman Berorientasi Objek XII',
+                'kategori' => 'Kelas 12',
+                'stok' => 40,
                 'status' => 'Tersedia',
-                'deskripsi' => 'Lensa prime compact yang ideal untuk potret.',
-            ],
-            [
-                'nama_alat' => 'Tripod Manfrotto MT055CXPRO4',
-                'kategori' => 'Aksesoris',
-                'stok' => 8,
-                'status' => 'Tersedia',
-                'deskripsi' => 'Tripod serat karbon 4-bagian yang sangat stabil.',
-            ],
-            [
-                'nama_alat' => 'Gimbal DJI Ronin-S',
-                'kategori' => 'Aksesoris',
-                'stok' => 4,
-                'status' => 'Tersedia',
-                'deskripsi' => 'Stabilizer tiga sumbu untuk kamera DSLR dan mirrorless.',
-            ],
-            [
-                'nama_alat' => 'Microphone Rode VideoMic Pro+',
-                'kategori' => 'Audio',
-                'stok' => 6,
-                'status' => 'Tersedia',
-                'deskripsi' => 'Shotgun microphone on-camera untuk rekaman audio berkualitas tinggi.',
-            ],
-            [
-                'nama_alat' => 'Zoom H6 Handy Recorder',
-                'kategori' => 'Audio',
-                'stok' => 3,
-                'status' => 'Tersedia',
-                'deskripsi' => 'Perekam audio portabel enam trek dengan sistem kapsul yang dapat ditukar.',
-            ],
-            [
-                'nama_alat' => 'Flash Godox V1',
-                'kategori' => 'Lighting',
-                'stok' => 7,
-                'status' => 'Tersedia',
-                'deskripsi' => 'Flash round head dengan distribusi cahaya yang lembut dan merata.',
-            ],
-            [
-                'nama_alat' => 'Aputure 120D Mark II',
-                'kategori' => 'Lighting',
-                'stok' => 2,
-                'status' => 'Tersedia',
-                'deskripsi' => 'Lampu LED daylight yang sangat terang untuk produksi video.',
-            ],
-            [
-                'nama_alat' => 'Drone DJI Mavic 2 Pro',
-                'kategori' => 'Drone',
-                'stok' => 2,
-                'status' => 'Tersedia',
-                'deskripsi' => 'Drone lipat dengan kamera Hasselblad L1D-20c.',
-            ],
-            [
-                'nama_alat' => 'Baterai Sony NP-FZ100',
-                'kategori' => 'Aksesoris',
-                'stok' => 15,
-                'status' => 'Tersedia',
-                'deskripsi' => 'Baterai isi ulang kapasitas tinggi untuk kamera Sony Alpha.',
+                'deskripsi' => 'Lanjutan materi Java dan OOP untuk kelas 12.',
             ],
         ];
 
-        foreach ($equipment as $item) {
+        foreach ($books as $item) {
+            // Pastikan nama_kategori di database sudah kamu ubah dulu 
+            // menjadi 'Buku Kelas 10', dll via Dashboard atau Seeder Kategori
             $kategori = Kategori::where('nama_kategori', $item['kategori'])->first();
 
             if ($kategori) {

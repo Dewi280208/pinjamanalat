@@ -2,6 +2,13 @@
 
 @section('content')
 <div class="container-fluid py-4">
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
     <div class="card shadow-sm border-0 rounded-3">
         <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-bold text-primary">
@@ -14,15 +21,14 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-light">
                         <tr>
-                            <th class="px-4 py-3 text-secondary" width="70">No</th>
-                            <th class="py-3 text-secondary">Nama Alat</th>
-                            <th class="py-3 text-secondary">Kategori</th>
+                            <th class="px-4 py-3 text-secondary" width="50">No</th>
+                            <th class="py-3 text-secondary">Nama Buku</th>
                             <th class="py-3 text-secondary text-center">Jumlah</th>
                             <th class="py-3 text-secondary text-center">Tgl Pinjam</th>
-                            <th class="py-3 text-secondary text-center">Tgl Kembali</th>
-                            <th class="py-3 text-secondary text-center">Status Alat</th>
-                            <th class="py-3 text-secondary text-center">Nominal Denda</th>
-                            <th class="py-3 text-secondary text-center">Status Bayar</th>
+                            <th class="py-3 text-secondary text-center">Batas Kembali</th>
+                            <th class="py-3 text-secondary text-center">Status Buku</th>
+                            <th class="py-3 text-secondary text-center">Denda</th>
+                            <th class="py-3 text-secondary text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -31,74 +37,80 @@
                                 $status = strtolower((string) $p->status);
                                 
                                 $badge = match($status) {
-                                    'pending'  => 'bg-warning text-dark',
-                                    'dipinjam' => 'bg-primary text-white',
-                                    'kembali'  => 'bg-info text-dark',
-                                    'selesai'  => 'bg-success text-white',
-                                    'ditolak'  => 'bg-danger text-white',
-                                    default    => 'bg-secondary text-white',
+                                    'pending'         => 'bg-warning text-dark',
+                                    'dipinjam'        => 'bg-primary text-white',
+                                    'proses kembali'  => 'bg-info text-dark',
+                                    'selesai'         => 'bg-success text-white',
+                                    'ditolak'         => 'bg-danger text-white',
+                                    default           => 'bg-secondary text-white',
                                 };
 
-                                // Gunakan abs() untuk menghilangkan tanda minus pada nominal denda
                                 $denda = abs($p->pengembalian->denda ?? ($p->denda ?? 0));
                             @endphp
                             <tr>
                                 <td class="px-4 fw-medium text-muted">{{ $index + 1 }}</td>
-                                <td class="fw-bold text-dark">{{ $p->alat->nama_alat ?? 'Alat Dihapus' }}</td>
                                 <td>
-                                    <span class="badge rounded-pill bg-light text-dark border px-3">
-                                        {{ $p->alat->kategori->nama_kategori ?? 'Umum' }}
-                                    </span>
+                                    <div class="fw-bold text-dark">{{ $p->alat->nama_alat ?? 'Alat Dihapus' }}</div>
+                                    <small class="text-muted">{{ $p->alat->kategori->nama_kategori ?? 'Umum' }}</small>
                                 </td>
                                 <td class="text-center fw-bold">{{ $p->jumlah_pinjam }}</td>
                                 
                                 <td class="text-center">
-                                    {{ $p->tanggal_pinjam ? \Carbon\Carbon::parse($p->tanggal_pinjam)->format('d M Y') : '-' }}
+                                    <small>{{ $p->tanggal_pinjam ? \Carbon\Carbon::parse($p->tanggal_pinjam)->format('d M Y') : '-' }}</small>
                                 </td>
 
                                 <td class="text-center fw-semibold text-primary">
                                     @if($p->tanggal_kembali)
-                                        {{ \Carbon\Carbon::parse($p->tanggal_kembali)->format('d M Y') }}
+                                        <small>{{ \Carbon\Carbon::parse($p->tanggal_kembali)->format('d M Y') }}</small>
                                     @else
                                         <span class="text-muted fw-normal">-</span>
                                     @endif
                                 </td>
 
                                 <td class="text-center">
-                                    <span class="badge rounded-pill {{ $badge }} px-3 py-2 text-uppercase" style="font-size: 0.7rem; min-width: 85px;">
+                                    <span class="badge rounded-pill {{ $badge }} px-3 py-2 text-uppercase" style="font-size: 0.65rem; min-width: 90px;">
                                         {{ $status }}
                                     </span>
                                 </td>
 
-                                {{-- Nominal Denda --}}
-                                <td class="text-center fw-bold {{ $denda > 0 ? 'text-danger' : 'text-success' }}">
+                                {{-- Kolom Denda --}}
+                                <td class="text-center">
                                     @if($denda > 0)
-                                        Rp {{ number_format($denda, 0, ',', '.') }}
+                                        <div class="fw-bold text-danger">Rp {{ number_format($denda, 0, ',', '.') }}</div>
+                                        @if($p->status_denda == 'lunas')
+                                            <span class="badge bg-success" style="font-size: 0.6rem;">Lunas</span>
+                                        @else
+                                            <span class="badge bg-danger" style="font-size: 0.6rem;">Belum Bayar</span>
+                                        @endif
                                     @else
                                         <small class="text-success">Tidak Ada</small>
                                     @endif
                                 </td>
 
-                                {{-- Status Bayar Denda --}}
+                                {{-- Kolom Aksi Tombol Kembalikan --}}
                                 <td class="text-center">
-                                    @if($denda > 0)
-                                        @if($p->status_denda == 'lunas')
-                                            <span class="badge bg-success shadow-sm"><i class="fas fa-check-circle me-1"></i> Lunas</span>
-                                        @else
-                                            <span class="badge bg-danger shadow-sm"><i class="fas fa-exclamation-circle me-1"></i> Belum Bayar</span>
-                                            <div class="small text-muted mt-1" style="font-size: 0.65rem;">Harap lapor petugas</div>
-                                        @endif
+                                    @if($status == 'dipinjam')
+                                        <form action="{{ route('peminjam.peminjaman.kembalikan', $p->id_peminjaman) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-warning fw-bold" onclick="return confirm('Apakah Anda ingin mengajukan pengembalian alat ini?')">
+                                                <i class="fas fa-undo-alt me-1"></i> Kembalikan
+                                            </button>
+                                        </form>
+                                    @elseif($status == 'proses kembali')
+                                        <small class="text-info fw-bold italic">Menunggu Verifikasi</small>
+                                    @elseif($status == 'pending')
+                                        <small class="text-muted italic">Menunggu Persetujuan</small>
                                     @else
-                                        <span class="text-muted">-</span>
+                                        <i class="fas fa-check-double text-success"></i>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="text-center py-5">
+                                <td colspan="8" class="text-center py-5">
                                     <div class="py-4">
                                         <i class="fas fa-box-open fa-3x text-light mb-3"></i>
-                                        <p class="text-muted mb-0">Kamu belum pernah meminjam alat apapun.</p>
+                                        <p class="text-muted mb-0">Kamu belum memiliki riwayat peminjaman.</p>
                                     </div>
                                 </td>
                             </tr>

@@ -3,7 +3,7 @@
 @section('content')
 <div class="card shadow border-0">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-        <h5 class="m-0 font-weight-bold text-primary">Kelola Kategori Alat</h5>
+        <h5 class="m-0 font-weight-bold text-primary">Kelola Kategori Buku</h5>
         <form action="{{ route('admin.kategori.index') }}" method="GET" class="d-flex">
             <input type="text" name="search" class="form-control form-control-sm me-2" placeholder="Cari kategori..." value="{{ request('search') }}">
             <button type="submit" class="btn btn-sm btn-primary px-3">Cari</button>

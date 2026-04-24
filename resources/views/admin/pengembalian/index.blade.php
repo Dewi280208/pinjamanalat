@@ -12,58 +12,46 @@
         <div class="card shadow border-0 mb-4">
             <div class="card-header bg-white py-3">
                 <div class="row align-items-center">
-                    <div class="col-xl-4">
+                    <div class="col-xl-3">
                         <h5 class="m-0 font-weight-bold text-dark">
-                            <i class="fas fa-undo-alt me-2 text-primary"></i>Riwayat Pengembalian Alat
+                            <i class="fas fa-undo-alt me-2 text-primary"></i>Riwayat Pengembalian
                         </h5>
                     </div>
-                    <div class="col-xl-8">
-                        <form action="{{ route('admin.pengembalian.index') }}" method="GET" class="row g-2">
-                            <div class="col-md-4">
-                                <input type="text" name="search" class="form-control" 
-                                       placeholder="Cari peminjam atau alat..." value="{{ request('search') }}">
-                            </div>
-                            <div class="col-md-3">
-                                <select name="month" class="form-select">
-                                    <option value="">-- Semua Bulan --</option>
-                                    @foreach(range(1, 12) as $m)
-                                        <option value="{{ $m }}" {{ request('month') == $m ? 'selected' : '' }}>
-                                            {{ Carbon::create()->month($m)->translatedFormat('F') }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <select name="year" class="form-select">
-                                    @php $currentYear = date('Y'); @endphp
-                                    @for($y = $currentYear; $y >= $currentYear - 3; $y--)
-                                        <option value="{{ $y }}" {{ request('year', $currentYear) == $y ? 'selected' : '' }}>
-                                            {{ $y }}
-                                        </option>
-                                    @endfor
-                                </select>
-                            </div>
-                            <div class="col-md-3 d-flex gap-2">
-                                <button class="btn btn-primary w-100" type="submit">
-                                    <i class="fas fa-filter fa-sm me-1"></i> Filter
-                                </button>
-                                <a href="{{ route('admin.pengembalian.index') }}" class="btn btn-outline-secondary" title="Reset">
-                                    <i class="fas fa-sync-alt"></i>
-                                </a>
-                            </div>
-                        </form>
-                    </div>
+                {{-- Filter Card --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form action="{{ route('admin.laporan.index') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="small fw-bold">Filter Harian</label>
+                    <input type="date" name="tgl_harian" class="form-control" 
+                           value="{{ request('tgl_harian') }}" 
+                           max="{{ date('Y-m-d') }}">
                 </div>
-            </div>
+                <div class="col-md-4">
+                    <label class="small fw-bold">Filter Bulanan</label>
+                    <input type="month" name="tgl_bulanan" class="form-control" 
+                           value="{{ request('tgl_bulanan') }}" 
+                           max="{{ date('Y-m') }}">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i> Filter Data
+                    </button>
+                    <a href="{{ route('admin.laporan.index') }}" class="btn btn-secondary w-100">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
 
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
-                        <thead class="bg-light">
+                        <thead class="table-light">
                             <tr class="text-secondary text-center">
                                 <th class="border-0">No</th>
                                 <th class="border-0 text-start">Peminjam</th>
-                                <th class="border-0 text-start">Alat</th>
+                                <th class="border-0 text-start">Judul Buku</th>
                                 <th class="border-0">Kategori</th>
                                 <th class="border-0">Jumlah</th>
                                 <th class="border-0">Tgl Pinjam</th>
@@ -77,30 +65,35 @@
                             <tr class="text-center">
                                 <td>{{ $index + 1 }}</td>
                                 <td class="text-start fw-bold">
-                                    {{ $p->peminjaman->user->username ?? ($p->peminjaman->user->name ?? 'User') }}
+                                    {{ $p->peminjaman->user->username ?? 'User' }}
                                 </td>
                                 <td class="text-start">
                                     <span class="badge bg-info text-dark">{{ $p->peminjaman->alat->nama_alat ?? '-' }}</span>
                                 </td>
-                                <td>
-                                    {{ $p->peminjaman->alat->kategori->nama_kategori ?? 'Umum' }}
-                                </td>
+                                <td>{{ $p->peminjaman->alat->kategori->nama_kategori ?? 'Umum' }}</td>
                                 <td class="fw-bold">{{ $p->peminjaman->jumlah_pinjam }}</td>
                                 <td>
-                                    {{ $p->peminjaman->tanggal_pinjam ? Carbon::parse($p->peminjaman->tanggal_pinjam)->format('d M Y') : '-' }}
+                                    {{ $p->peminjaman->tanggal_pinjam ? Carbon::parse($p->peminjaman->tanggal_pinjam)->format('d/m/Y') : '-' }}
                                 </td>
                                 <td>
-                                    {{ $p->tanggal_dikembalikan ? Carbon::parse($p->tanggal_dikembalikan)->format('d M Y') : '-' }}
+                                    <span class="text-success fw-bold">
+                                        {{ $p->tanggal_dikembalikan ? Carbon::parse($p->tanggal_dikembalikan)->format('d/m/Y') : '-' }}
+                                    </span>
                                 </td>
                                 <td>
-                                    @if($p->terlambat > 0)
-                                        <span class="badge bg-danger text-white">{{ $p->terlambat }} Hari</span>
+                                    @php
+                                        $tglKembali = Carbon::parse($p->peminjaman->tanggal_kembali);
+                                        $tglDikembalikan = Carbon::parse($p->tanggal_dikembalikan);
+                                        $selisih = $tglDikembalikan->diffInDays($tglKembali, false);
+                                    @endphp
+
+                                    @if($selisih < 0)
+                                        <span class="badge bg-danger">{{ abs($selisih) }} Hari</span>
                                     @else
-                                        <span class="badge bg-success text-white">Tepat Waktu</span>
+                                        <span class="badge bg-success">Tepat Waktu</span>
                                     @endif
                                 </td>
                                 <td class="text-primary fw-bold">
-                                    {{-- Menggunakan denda dari tabel pengembalian dan memastikan tidak minus --}}
                                     Rp {{ number_format(max(0, $p->denda), 0, ',', '.') }}
                                 </td>
                             </tr>
@@ -108,7 +101,7 @@
                             <tr>
                                 <td colspan="9" class="text-center py-5 text-muted">
                                     <i class="fas fa-folder-open fa-3x mb-3 d-block opacity-25"></i>
-                                    <p>Belum ada data pengembalian yang ditemukan.</p>
+                                    <p>Tidak ada data pengembalian untuk filter ini.</p>
                                 </td>
                             </tr>
                         @endforelse

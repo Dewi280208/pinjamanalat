@@ -13,49 +13,49 @@ class UserSeeder extends Seeder
         $users = [
             [
                 'username' => 'admin',
-                'email' => 'admin@pinjamanalat.test',
+                'email' => 'admin@gmail.com', // Ubah di sini
                 'password' => Hash::make('password'),
                 'role' => 'admin',
             ],
             [
                 'username' => 'petugas1',
-                'email' => 'petugas1@pinjamanalat.test',
+                'email' => 'petugas1@gmail.com', // Ubah di sini
                 'password' => Hash::make('password'),
                 'role' => 'petugas',
             ],
             [
                 'username' => 'petugas2',
-                'email' => 'petugas2@pinjamanalat.test',
+                'email' => 'petugas2@gmail.com',
                 'password' => Hash::make('password'),
                 'role' => 'petugas',
             ],
             [
                 'username' => 'budi_santoso',
-                'email' => 'budi@pinjamanalat.test',
+                'email' => 'budi@gmail.com',
                 'password' => Hash::make('password'),
                 'role' => 'peminjam',
             ],
             [
                 'username' => 'siti_rahayu',
-                'email' => 'siti@pinjamanalat.test',
+                'email' => 'siti@gmail.com',
                 'password' => Hash::make('password'),
                 'role' => 'peminjam',
             ],
             [
                 'username' => 'andi_pratama',
-                'email' => 'andi@pinjamanalat.test',
+                'email' => 'andi@gmail.com',
                 'password' => Hash::make('password'),
                 'role' => 'peminjam',
             ],
             [
                 'username' => 'dewi_lestari',
-                'email' => 'dewi@pinjamanalat.test',
+                'email' => 'dewi@gmail.com',
                 'password' => Hash::make('password'),
                 'role' => 'peminjam',
             ],
             [
                 'username' => 'riko_firmansyah',
-                'email' => 'riko@pinjamanalat.test',
+                'email' => 'riko@gmail.com',
                 'password' => Hash::make('password'),
                 'role' => 'peminjam',
             ],

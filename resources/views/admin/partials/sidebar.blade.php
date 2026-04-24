@@ -1,10 +1,10 @@
 <div class="d-flex flex-column align-items-center w-100 py-4">
     <div class="sidebar-brand d-flex flex-column align-items-center mb-4">
-        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm mb-2"
-             style="width: 50px; height: 50px;">
-            <i class="fas fa-tools text-white fs-4"></i>
+        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm mb-3"
+             style="width: 55px; height: 55px; min-height: 55px;">
+            <i class="fas fa-book-open text-white fs-4"></i>
         </div>
-        <span class="fw-bold text-white fs-5" style="letter-spacing: 1px;">Peminjaman Alat</span>
+        <span class="fw-bold text-white fs-5" style="letter-spacing: 1px;">PERPUSTAKAAN</span>
     </div>
 
     <hr class="w-75 border-secondary mb-4">
@@ -27,7 +27,7 @@
             <li class="nav-item mb-2">
                 <a href="{{ route('admin.alat.index') }}"
                    class="nav-link text-white {{ request()->is('admin/alat*') ? 'bg-primary rounded active' : '' }}">
-                    <i class="fas fa-boxes me-2"></i> Daftar Alat
+                    <i class="fas fa-boxes me-2"></i> Daftar Buku
                 </a>
             </li>
             <li class="nav-item mb-2">
@@ -38,16 +38,19 @@
             </li>
             <li class="nav-item mb-2">
                 <a href="{{ route('admin.peminjaman.index') }}"
-                   class="nav-link text-white {{ request()->is('admin/peminjaman*') ? 'bg-primary rounded active' : '' }}">
+                   class="nav-link text-white {{ request()->is('admin/peminjaman') ? 'bg-primary rounded active' : '' }}">
                     <i class="fas fa-hand-holding me-2"></i> Data Peminjaman
                 </a>
             </li>
+
+            {{-- FIXED: Nama route disesuaikan dengan yang ada di web.php kamu --}}
             <li class="nav-item mb-2">
-                <a href="{{ route('admin.pengembalian.index') }}"
-                   class="nav-link text-white {{ request()->is('admin/pengembalian*') ? 'bg-primary rounded active' : '' }}">
+                <a href="{{ route('admin.peminjaman.monitor') }}"
+                   class="nav-link text-white {{ request()->is('admin/monitoring-pengembalian*') ? 'bg-primary rounded active' : '' }}">
                     <i class="fas fa-undo-alt me-2"></i> Pengembalian
                 </a>
             </li>
+
             <li class="nav-item mb-2">
                 <a href="{{ route('admin.laporan.index') }}"
                    class="nav-link text-white {{ request()->is('admin/laporan*') ? 'bg-primary rounded active' : '' }}">
