@@ -12,7 +12,7 @@
         .footer { margin-top: 30px; text-align: right; }
     </style>
 </head>
-<body>
+<body onload="window.print()">
     <h2>Laporan Peminjaman Alat</h2>
     <p class="text-center">Tanggal Cetak: {{ date('d/m/Y') }}</p>
 
@@ -50,5 +50,11 @@
     <div class="footer">
         <p>Dicetak oleh: {{ auth()->user()->username ?? 'Petugas' }}</p>
     </div>
+
+    <script>
+        window.onafterprint = function () {
+            window.history.back();
+        };
+    </script>
 </body>
 </html>

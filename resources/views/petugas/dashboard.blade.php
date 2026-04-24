@@ -121,6 +121,5 @@
 <div class="welcome-banner-petugas">
     <h2 style="margin: 0;">Semangat Kerja, {{ Auth::user()->username }}! 🚀</h2>
     <p style="margin: 10px 0 0 0; opacity: 0.9;">Pantau terus permintaan pinjaman dari siswa dan pastikan alat kembali tepat waktu.</p>
-    <a href="/peminjaman" class="btn-action shadow-sm">Verifikasi Peminjaman</a>
 </div>
 @endsection

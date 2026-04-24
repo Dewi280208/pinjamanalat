@@ -1,62 +1,60 @@
 <?php
 
-namespace App\Http\Controllers\Petugas;
-
+namespace App\Http\Controllers\Petugas; 
 use App\Http\Controllers\Controller;
 use App\Models\Peminjaman;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf; 
 
 class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Peminjaman::with(['user', 'alat'])
-                    ->whereIn('status', ['kembali', 'selesai']);
+        $laporan = $this->ambilData($request);
+        
+        // Perbaikan: Ambil denda yang statusnya BUKAN lunas (menghindari data null tak terbaca)
+        $totalDenda = $laporan->where('status_denda', '!=', 'lunas')->sum('denda');
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->whereHas('user', function($u) use ($search) {
-                    $u->where('username', 'like', "%$search%");
-                })
-                ->orWhereHas('alat', function($a) use ($search) {
-                    $a->where('nama_alat', 'like', "%$search%");
-                });
-            });
+        return view('petugas.laporan.index', compact('laporan', 'totalDenda')); 
+    }
+
+    public function bayarDenda($id)
+    {
+        try {
+            // Pastikan model Peminjaman punya: protected $primaryKey = 'id_peminjaman';
+            $peminjaman = Peminjaman::findOrFail($id);
+            
+            // Yang diupdate adalah status_denda, status peminjaman tetap 'selesai/kembali'
+            $peminjaman->update(['status_denda' => 'lunas']);
+
+            return back()->with('success', 'Denda berhasil dilunasi.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal memproses denda: ' . $e->getMessage());
         }
-
-        $laporan = $query->orderBy('updated_at', 'desc')->get();
-        return view('petugas.laporan.index', compact('laporan'));
     }
 
     public function cetak(Request $request)
     {
+        $laporan = $this->ambilData($request);
+        return view('petugas.laporan.cetak', compact('laporan'));
+    }
+
+    private function ambilData($request)
+    {
+        // KUNCI PERBAIKAN: Mengambil status 'kembali' (6 data) dan 'selesai'
         $query = Peminjaman::with(['user', 'alat'])
-                    ->whereIn('status', ['kembali', 'selesai']);
+                 ->whereIn('status', ['kembali', 'selesai', 'lunas']);
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->whereHas('user', function($u) use ($search) {
-                    $u->where('username', 'like', "%$search%");
-                })->orWhereHas('alat', function($a) use ($search) {
-                    $a->where('nama_alat', 'like', "%$search%");
-                });
-            });
+        if ($request->filled('tgl_harian')) {
+            $query->whereDate('tanggal_kembali', $request->tgl_harian);
         }
 
-        $laporan = $query->orderBy('updated_at', 'desc')->get();
-
-        // VALIDASI: Kalau data kosong, jangan lanjut cetak (ini yang bikin macet)
-        if ($laporan->isEmpty()) {
-            return redirect()->back()->with('error', 'Data laporan kosong, tidak ada yang bisa dicetak!');
+        if ($request->filled('tgl_bulanan')) {
+            $bulan = date('m', strtotime($request->tgl_bulanan));
+            $tahun = date('Y', strtotime($request->tgl_bulanan));
+            $query->whereMonth('tanggal_kembali', $bulan)
+                  ->whereYear('tanggal_kembali', $tahun);
         }
 
-        $pdf = Pdf::loadView('petugas.laporan.cetak', compact('laporan'))
-                  ->setPaper('a4', 'portrait');
-        
-        // Pakai stream() dulu buat ngetes di tab baru, kalau lancar ganti download()
-        return $pdf->stream('laporan-peminjaman-' . date('d-m-Y') . '.pdf');
+        return $query->orderByDesc('updated_at')->get();
     }
 }

@@ -20,11 +20,17 @@ class Alat extends Model
         'stok', 
         'status', 
         'gambar',
-        'deskripsi' // Tetap ada karena di form kamu ada input ini
+        'deskripsi'
     ];
 
     public function kategori()
     {
         return $this->belongsTo(Kategori::class, 'id_kategori', 'id_kategori');
+    }
+
+    // Tambahkan relasi ini untuk memudahkan pelacakan peminjaman
+    public function peminjaman()
+    {
+        return $this->hasMany(Peminjaman::class, 'id_alat', 'id_alat');
     }
 }

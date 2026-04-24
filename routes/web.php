@@ -1,92 +1,98 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\ProfileController;
-
-// Admin Controllers
-use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\AlatController as AdminAlatController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\LaporanController as AdminLaporan;
 use App\Http\Controllers\Admin\LogController;
+use App\Http\Controllers\Admin\PeminjamanController as AdminPinjam;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\PeminjamanController as AdminPinjam; 
-
-// Petugas Controllers
+use App\Http\Controllers\Peminjam\AlatController as PeminjamAlat;
+use App\Http\Controllers\Petugas\LaporanController as PetugasLaporan;
 use App\Http\Controllers\Petugas\PeminjamanController;
 use App\Http\Controllers\Petugas\PengembalianController;
-use App\Http\Controllers\Petugas\LaporanController;
+use App\Http\Controllers\ProfileController;
+use App\Models\Peminjaman;
+use App\Models\Alat;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
-// Peminjam Controllers
-use App\Http\Controllers\Peminjam\AlatController as PeminjamAlat;
-
+// Redirection awal
 Route::get('/', function () {
-    return view('welcome');
+    return Auth::check() ? redirect()->route('dashboard') : redirect()->route('login');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    
-    // DASHBOARD REDIRECTOR
+
+    // DASHBOARD LOGIC (Multi-role)
     Route::get('/dashboard', function () {
         $role = Auth::user()->role;
-        if ($role == 'admin') return redirect()->route('admin.dashboard');
-        if ($role == 'petugas') return redirect()->route('petugas.dashboard');
-        return view('peminjam.dashboard');
+        $userId = Auth::id();
+
+        if ($role == 'admin') return app(AdminDashboard::class)->index();
+
+        if ($role == 'petugas') {
+            return view('petugas.dashboard', [
+                'pendingCount'       => Peminjaman::whereIn('status', ['pending', 'PENDING'])->count(),
+                'activeLoanCount'    => Peminjaman::whereIn('status', ['dipinjam', 'DIPINJAM'])->count(),
+                'waitingReturnCount' => Peminjaman::whereIn('status', ['kembali', 'KEMBALI'])->count(),
+                'totalDenda'         => Peminjaman::where('status_denda', 'belum_bayar')->sum('denda'),
+            ]);
+        }
+
+        return view('peminjam.dashboard', [
+            'totalAlat'        => Alat::count(),
+            'pinjamanAktif'    => Peminjaman::where('id_user', $userId)->whereIn('status', ['dipinjam', 'DIPINJAM'])->count(),
+            'menungguValidasi' => Peminjaman::where('id_user', $userId)->whereIn('status', ['pending', 'PENDING'])->count(),
+        ]);
     })->name('dashboard');
 
-    // ==================== ROUTE UNTUK ADMIN ====================
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
+    // ==================== ADMIN ROUTES ====================
+    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
+        Route::get('/dashboard', fn() => redirect()->route('dashboard'))->name('dashboard');
+        
+        // Resource alat & kategori
         Route::resource('alat', AdminAlatController::class);
         Route::resource('kategori', KategoriController::class);
         Route::resource('users', UserController::class);
+
+        // FIX: Tambahkan parameter mapping agar DELETE & EDIT mengenali id_peminjaman
+        Route::resource('peminjaman', AdminPinjam::class)->parameters([
+            'peminjaman' => 'id_peminjaman'
+        ]);
+        
         Route::get('/log', [LogController::class, 'index'])->name('log');
-        Route::resource('peminjaman', AdminPinjam::class);
-        Route::get('/pengembalian', [AdminPinjam::class, 'monitor'])->name('pengembalian.index');
+        Route::get('/monitoring-pengembalian', [AdminPinjam::class, 'monitor'])->name('pengembalian.index');
+        
+        Route::get('/laporan', [AdminLaporan::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/cetak', [AdminLaporan::class, 'cetak'])->name('laporan.cetak');
+        Route::post('/laporan/bayar/{id}', [AdminLaporan::class, 'bayarDenda'])->name('laporan.bayar');
     });
 
-    // ==================== ROUTE UNTUK PETUGAS ====================
-    Route::prefix('petugas')->name('petugas.')->group(function () {
-      
-        Route::get('/dashboard', function () {
-            $pendingCount = \App\Models\Peminjaman::where('status', 'pending')->count();
-            $activeLoanCount = \App\Models\Peminjaman::where('status', 'dipinjam')->count();
-            $waitingReturnCount = \App\Models\Peminjaman::where('status', 'kembali')->count();
-            $totalDenda = \App\Models\Peminjaman::sum('denda'); 
-
-            return view('petugas.dashboard', compact(
-                'pendingCount', 
-                'activeLoanCount', 
-                'waitingReturnCount',
-                'totalDenda'
-            ));
-        })->name('dashboard');
-
-        // Manajemen Peminjaman
+    // ==================== PETUGAS ROUTES ====================
+    Route::prefix('petugas')->name('petugas.')->middleware('role:petugas')->group(function () {
+        Route::get('/dashboard', fn() => redirect()->route('dashboard'))->name('dashboard');
+        
         Route::get('/peminjaman', [PeminjamanController::class, 'index'])->name('peminjaman.index');
         Route::patch('/peminjaman/{id_peminjaman}/setujui', [PeminjamanController::class, 'setujui'])->name('peminjaman.setujui');
         Route::patch('/peminjaman/{id_peminjaman}/tolak', [PeminjamanController::class, 'tolak'])->name('peminjaman.tolak');
-
-        // Manajemen Pengembalian
+        
         Route::get('/pengembalian', [PengembalianController::class, 'index'])->name('pengembalian.index');
-        Route::get('/pengembalian/monitor', [PengembalianController::class, 'index'])->name('pengembalian.monitor');
         Route::post('/pengembalian/{id_peminjaman}/proses', [PengembalianController::class, 'store'])->name('pengembalian.store');
-
-        // --- BAGIAN LAPORAN (DIPERBAIKI) ---
-        // PENTING: Taruh route 'cetak' DI ATAS route 'index' kalau pakai parameter
-        Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
-        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
-        Route::get('/laporan/index', [LaporanController::class, 'index']); // Fallback saja
+        
+        Route::get('/laporan', [PetugasLaporan::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/cetak', [PetugasLaporan::class, 'cetak'])->name('laporan.cetak');
+        Route::post('/laporan/bayar/{id}', [PetugasLaporan::class, 'bayarDenda'])->name('laporan.bayar');
     });
 
-    // ==================== ROUTE UNTUK PEMINJAM ====================
-    Route::prefix('peminjam')->name('peminjam.')->group(function () {
+    // ==================== PEMINJAM ROUTES ====================
+    Route::prefix('peminjam')->name('peminjam.')->middleware('role:peminjam')->group(function () {
         Route::get('/alat', [PeminjamAlat::class, 'index'])->name('alat.index');
         Route::post('/alat/{id}/pinjam', [PeminjamAlat::class, 'store'])->name('alat.pinjam');
         Route::get('/peminjaman', [PeminjamAlat::class, 'history'])->name('peminjaman.index');
     });
 
-    // Profile Settings
+    // ==================== PROFILE ====================
     Route::controller(ProfileController::class)->group(function () {
         Route::get('/profile', 'edit')->name('profile.edit');
         Route::patch('/profile', 'update')->name('profile.update');

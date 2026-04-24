@@ -4,66 +4,69 @@ namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
 use App\Models\Peminjaman;
-use App\Models\Alat; 
-use App\Models\User; 
 use Illuminate\Http\Request;
 
 class PeminjamanController extends Controller
 {
-    /**
-     * Menampilkan daftar peminjaman dengan fitur PENCARIAN.
-     * Digunakan untuk melihat status pending dan history.
-     */
+    
     public function index(Request $request)
     {
-        // Mengambil relasi sesuai ERD: user, alat, dan pengembalian (untuk info denda)
-        $query = Peminjaman::with(['user', 'alat', 'pengembalian']);
+        
+        $query = Peminjaman::with(['user', 'alat.kategori', 'pengembalian']);
 
-        // Logika Pencarian berdasarkan nama siswa
-        if ($request->has('search') && $request->search != '') {
-            $query->whereHas('user', function($q) use ($request) {
-                $q->where('username', 'like', '%' . $request->search . '%');
+        // 1. Filter Pencarian (Nama Peminjam atau Nama Alat)
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('user', function ($uq) use ($search) {
+                    $uq->where('username', 'like', "%{$search}%");
+                })->orWhereHas('alat', function ($aq) use ($search) {
+                    $aq->where('nama_alat', 'like', "%{$search}%");
+                });
             });
         }
 
-        $peminjamans = $query->latest()->get();
+        // 2. Filter Berdasarkan Bulan (Bukan lagi rentang tanggal ganda)
+        if ($request->filled('month')) {
+            $query->whereMonth('tanggal_pinjam', $request->month);
+        }
+
+        // 3. Filter Berdasarkan Tahun
+        if ($request->filled('year')) {
+            $query->whereYear('tanggal_pinjam', $request->year);
+        }
+
+        // Urutkan berdasarkan update terbaru (data pending masuk paling atas jika baru diupdate)
+        $peminjamans = $query->orderByDesc('updated_at')->get();
+
         return view('petugas.peminjaman.index', compact('peminjamans'));
     }
 
-    /**
-     * Menyetujui peminjaman: Status berubah & Stok Alat Berkurang.
-     */
     public function setujui($id)
     {
         $pinjam = Peminjaman::findOrFail($id);
         
-        // Update status menjadi dipinjam
+        // Update status ke 'dipinjam'
         $pinjam->update(['status' => 'dipinjam']);
-        
-        // Mengurangi stok alat secara otomatis sesuai ERD
-        $pinjam->alat->decrement('stok'); 
 
-        return back()->with('success', 'Peminjaman disetujui! Stok alat telah dikurangi.');
+        // Kurangi stok alat sesuai jumlah yang dipinjam
+        if ($pinjam->alat) {
+            $pinjam->alat->decrement('stok', $pinjam->jumlah_pinjam ?? 1);
+        }
+
+        return back()->with('success', 'Peminjaman berhasil disetujui dan stok telah diperbarui!');
     }
 
     /**
-     * Menolak peminjaman tanpa merubah stok.
+     * Menolak peminjaman.
      */
     public function tolak($id)
     {
         $pinjam = Peminjaman::findOrFail($id);
-        $pinjam->update(['status' => 'ditolak']);
         
-        return back()->with('success', 'Peminjaman ditolak!');
-    }
+        // Update status ke 'ditolak'
+        $pinjam->update(['status' => 'ditolak']);
 
-    /**
-     * Halaman LAPORAN: Mengambil semua data untuk dicetak.
-     */
-    public function report()
-    {
-        // Mengambil relasi denda dari tabel pengembalian sesuai ERD
-        $peminjamans = Peminjaman::with(['user', 'alat', 'pengembalian'])->latest()->get();
-        return view('petugas.laporan.index', compact('peminjamans'));
+        return back()->with('success', 'Peminjaman telah ditolak.');
     }
 }

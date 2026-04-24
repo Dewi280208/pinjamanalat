@@ -1,17 +1,53 @@
 @extends('layouts.admin')
 
 @section('content')
+@php
+    // Menentukan prefix route secara dinamis berdasarkan role user
+    $routePrefix = auth()->user()->role == 'admin' ? 'admin' : 'petugas';
+@endphp
+
 <div class="container-fluid py-4">
-    <div class="text-center mb-5">
+    <div class="text-center mb-4">
         <h2 class="fw-bold text-primary">LAPORAN PEMINJAMAN ALAT</h2>
-        <p class="text-muted">Rekapitulasi transaksi peminjaman yang telah selesai/kembali.</p>
-        <div class="d-inline-flex gap-2">
-             <a href="{{ route('petugas.laporan.cetak') }}" class="btn btn-danger shadow-sm">
-                <i class="fas fa-file-pdf me-2"></i> Cetak Laporan PDF
-            </a>
+        <p class="text-muted">Rekapitulasi transaksi peminjaman (Selesai/Kembali).</p>
+    </div>
+
+    {{-- Filter Card --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            {{-- PERBAIKAN: Action Form dinamis --}}
+            <form action="{{ route($routePrefix . '.laporan.index') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="small fw-bold">Filter Harian</label>
+                    <input type="date" name="tgl_harian" class="form-control" 
+                           value="{{ request('tgl_harian') }}" 
+                           max="{{ date('Y-m-d') }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="small fw-bold">Filter Bulanan</label>
+                    <input type="month" name="tgl_bulanan" class="form-control" 
+                           value="{{ request('tgl_bulanan') }}" 
+                           max="{{ date('Y-m') }}">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i> Tampilkan
+                    </button>
+                    {{-- PERBAIKAN: Reset Link dinamis --}}
+                    <a href="{{ route($routePrefix . '.laporan.index') }}" class="btn btn-secondary w-100">Reset</a>
+                </div>
+            </form>
         </div>
     </div>
 
+    <div class="text-center mb-5">
+        {{-- PERBAIKAN: Tombol Cetak dinamis --}}
+        <a href="{{ route($routePrefix . '.laporan.cetak', request()->query()) }}" class="btn btn-danger shadow-sm">
+            <i class="fas fa-print me-2"></i> Cetak Laporan
+        </a>
+    </div>
+
+    {{-- Statistik Cards --}}
     <div class="row mb-4 justify-content-center">
         <div class="col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
@@ -21,46 +57,76 @@
         </div>
         <div class="col-md-3">
             <div class="card border-0 shadow-sm text-center p-3 bg-primary text-white">
-                <small class="text-white-50 text-uppercase fw-bold">Total Denda</small>
-                <h3 class="mb-0 fw-bold">Rp{{ number_format($laporan->sum('denda'), 0, ',', '.') }}</h3>
+                <small class="text-white-50 text-uppercase fw-bold">Total Denda (Belum Bayar)</small>
+                <h3 class="mb-0 fw-bold">Rp{{ number_format(abs($totalDenda), 0, ',', '.') }}</h3>
             </div>
         </div>
     </div>
 
+    {{-- Tabel Laporan --}}
     <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="bg-light">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="text-center px-3" width="70">No</th>
+                        <th>Peminjam</th>
+                        <th>Alat</th>
+                        <th class="text-center">Tgl Selesai</th>
+                        <th class="text-center">Denda</th>
+                        <th class="text-center">Status Denda</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($laporan as $row)
+                        @php $nominalDenda = abs($row->denda ?? 0); @endphp
                         <tr>
-                            <th class="px-4 py-3 text-center">No</th>
-                            <th class="py-3">Peminjam</th>
-                            <th class="py-3 text-center">Alat</th>
-                            <th class="py-3 text-center">Tgl Selesai</th>
-                            <th class="py-3 text-end px-4">Denda</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($laporan as $row)
-                        <tr>
-                            <td class="text-center px-4">{{ $loop->iteration }}</td>
-                            <td class="fw-bold">{{ $row->user->username ?? '-' }}</td>
-                            <td class="text-center text-muted small">{{ $row->alat->nama_alat ?? '-' }}</td>
-                            <td class="text-center">{{ $row->updated_at->format('d/m/Y') }}</td>
-                            <td class="text-end px-4 fw-bold text-danger">
-                                Rp{{ number_format($row->denda, 0, ',', '.') }}
+                            <td class="text-center">{{ $loop->iteration }}</td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ $row->user->username ?? $row->user->name ?? '-' }}</div>
+                                <small class="text-muted">{{ $row->user->email ?? '' }}</small>
+                            </td>
+                            <td>{{ $row->alat->nama_alat ?? '-' }}</td>
+                            <td class="text-center text-muted">
+                                {{ $row->tanggal_kembali ? date('d/m/Y', strtotime($row->tanggal_kembali)) : $row->updated_at->format('d/m/Y') }}
+                            </td>
+                            <td class="text-center fw-bold {{ $nominalDenda > 0 ? 'text-danger' : 'text-success' }}">
+                                Rp{{ number_format($nominalDenda, 0, ',', '.') }}
+                            </td>
+                            <td class="text-center">
+                                @if($nominalDenda > 0)
+                                    @if($row->status_denda == 'lunas')
+                                        <span class="badge rounded-pill bg-success px-3">Lunas</span>
+                                    @else
+                                        <span class="badge rounded-pill bg-danger px-3">Belum Bayar</span>
+                                    @endif
+                                @else
+                                    <span class="badge rounded-pill bg-secondary px-3">No Denda</span>
+                                @endif
+                            </td>
+                            <td class="text-center">
+                                {{-- PERBAIKAN: Form Bayar dinamis --}}
+                                @if($nominalDenda > 0 && $row->status_denda != 'lunas')
+                                    <form action="{{ route($routePrefix . '.laporan.bayar', $row->id_peminjaman) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-success btn-sm px-3 shadow-sm" 
+                                                onclick="return confirm('Konfirmasi pelunasan?')">
+                                            <i class="fas fa-money-bill-wave me-1"></i> Bayar
+                                        </button>
+                                    </form>
+                                @else
+                                    <button class="btn btn-light btn-sm px-3 border" disabled>
+                                        <i class="fas fa-check-circle text-success me-1"></i> Selesai
+                                    </button>
+                                @endif
                             </td>
                         </tr>
-                        @empty
-                        <tr>
-                            <td colspan="5" class="text-center py-5 text-muted fst-italic">
-                                Tidak ada data untuk ditampilkan.
-                            </td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                    @empty
+                        <tr><td colspan="7" class="text-center py-5">Data tidak ditemukan.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
